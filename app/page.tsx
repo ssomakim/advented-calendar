@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useUnlockedDay } from "@/lib/useUnlockedDay";
 
 type Phase = "frames" | "toWhite" | "cover" | "toCalendar" | "calendar";
 
@@ -17,6 +18,7 @@ function rangeDays(start: number, end: number) {
 }
 
 export default function HomePage() {
+  const unlockedDay = useUnlockedDay();
   const { language } = useLanguage();
   const sfx1Ref = useRef<HTMLAudioElement | null>(null);
   const sfx2Ref = useRef<HTMLAudioElement | null>(null);
@@ -116,6 +118,8 @@ export default function HomePage() {
   };
 
   const goBookDay = (day: number) => {
+    if (day > unlockedDay) return;
+
     router.push(`/book?day=${day}`);
   };
 
@@ -214,15 +218,19 @@ export default function HomePage() {
                 <div className="mx-auto w-fit">
                   <div className="grid grid-cols-7 gap-[6px]">
                     {allDays.map((d) => {
-                      const isBlinkDay = d === 1;
+                      const isLocked = d > unlockedDay;
+                      const isBlinkDay = d === unlockedDay;
 
                       return (
                         <button
                           key={d}
+                          disabled={isLocked}
                           onClick={() => goBookDay(d)}
-                          className={`aspect-square w-[22px] border bg-white hover:border-zinc-400 ${isBlinkDay
-                              ? "border-zinc-200 home-day-blink"
-                              : "border-zinc-200"
+                          className={`aspect-square w-[22px] border bg-white ${isLocked
+                              ? "border-zinc-200 opacity-40 cursor-not-allowed"
+                              : isBlinkDay
+                                ? "border-zinc-200 home-day-blink hover:border-zinc-400"
+                                : "border-zinc-200 hover:border-zinc-400"
                             }`}
                           aria-label={`day ${d}`}
                         >

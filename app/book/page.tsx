@@ -10,6 +10,7 @@ import RichText from "@/components/RichText";
 import { useLanguage } from "@/components/LanguageProvider";
 import lettersEn from "@/lib/lettersEn";
 import MagnifierImage from "@/app/ui/MagnifierImage";
+import { useUnlockedDay } from "@/lib/useUnlockedDay";
 
 function rangeDays(start: number, end: number) {
   const arr: number[] = [];
@@ -34,6 +35,7 @@ export default function BookPage() {
 }
 
 function BookPageInner() {
+  const unlockedDay = useUnlockedDay();
   const router = useRouter();
   const searchParams = useSearchParams();
   const clickSoundRef = useRef<HTMLAudioElement | null>(null);
@@ -43,10 +45,20 @@ function BookPageInner() {
 
   const dayFromUrl = Number(searchParams.get("day") ?? "1");
 
-  const currentDay =
-    Number.isFinite(dayFromUrl) && dayFromUrl >= 1 && dayFromUrl <= 25
+  const requestedDay =
+    Number.isInteger(dayFromUrl) &&
+      dayFromUrl >= 1 &&
+      dayFromUrl <= 25
       ? dayFromUrl
       : 1;
+
+  const currentDay = Math.min(requestedDay, unlockedDay);
+
+  useEffect(() => {
+    if (unlockedDay > 0 && requestedDay > unlockedDay) {
+      router.replace(`/book?day=${unlockedDay}`);
+    }
+  }, [unlockedDay, requestedDay, router]);
 
   const current = data.find((x) => x.day === currentDay) ?? null;
 
@@ -76,6 +88,7 @@ function BookPageInner() {
   }, []);
 
   const goDay = (day: number) => {
+    if (day > unlockedDay) return;
     const audio = clickSoundRef.current;
 
     if (audio) {
@@ -143,17 +156,21 @@ function BookPageInner() {
                 <div className="grid grid-cols-7 gap-[6px]">
                   {allDays.map((d) => {
                     const isActive = d === currentDay;
+                    const isLocked = d > unlockedDay;
 
                     const buttonClass = [
                       "aspect-square w-[22px] border",
-                      isActive
-                        ? "border-zinc-900 bg-zinc-900"
-                        : "border-zinc-200 bg-white hover:border-zinc-400",
+                      isLocked
+                        ? "border-zinc-200 bg-white opacity-40 cursor-not-allowed"
+                        : isActive
+                          ? "border-zinc-900 bg-zinc-900"
+                          : "border-zinc-200 bg-white hover:border-zinc-400",
                     ].join(" ");
 
                     return (
                       <button
                         key={d}
+                        disabled={isLocked}
                         onClick={() => goDay(d)}
                         className={buttonClass}
                         aria-current={isActive ? "page" : undefined}
@@ -208,7 +225,7 @@ function BookPageInner() {
                         className={`block h-auto w-full ${fadeIn ? "opacity-100" : "opacity-0"
                           } transition-opacity duration-300`}
                         zoom={3}
-lensSize={185}
+                        lensSize={185}
                       />
                     </div>
                   ) : (
