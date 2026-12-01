@@ -18,17 +18,25 @@ export function LanguageProvider({
   children: React.ReactNode;
 }) {
   const [language, setLanguage] = useState<Language>("ko");
-
+  const [isInitialized, setIsInitialized] = useState(false);
   useEffect(() => {
     const saved = window.localStorage.getItem("language");
+
     if (saved === "ko" || saved === "en") {
       setLanguage(saved);
+    } else {
+      const browserLanguage = navigator.language.toLowerCase();
+      setLanguage(browserLanguage.startsWith("ko") ? "ko" : "en");
     }
+
+    setIsInitialized(true);
   }, []);
 
   useEffect(() => {
+    if (!isInitialized) return;
+
     window.localStorage.setItem("language", language);
-  }, [language]);
+  }, [language, isInitialized]);
 
   const value = useMemo(
     () => ({

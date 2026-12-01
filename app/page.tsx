@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type Phase = "frames" | "toWhite" | "cover" | "toCalendar" | "calendar";
 
@@ -16,6 +17,7 @@ function rangeDays(start: number, end: number) {
 }
 
 export default function HomePage() {
+  const { language } = useLanguage();
   const sfx1Ref = useRef<HTMLAudioElement | null>(null);
   const sfx2Ref = useRef<HTMLAudioElement | null>(null);
   const sfx3Ref = useRef<HTMLAudioElement | null>(null);
@@ -32,7 +34,7 @@ export default function HomePage() {
 
     a.currentTime = 0;
     a.volume = 0.7;
-    a.play().catch(() => {});
+    a.play().catch(() => { });
   };
 
   const router = useRouter();
@@ -161,7 +163,7 @@ export default function HomePage() {
                   />
                 ) : null}
 
-           {phase === "frames" && frameIndex === 0 && !hasStarted ? (
+                {phase === "frames" && frameIndex === 0 && !hasStarted ? (
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center translate-y-[16px]">
                     <div className="cursor-float cursor-icon">
                       <svg viewBox="0 0 24 24" className="cursor-svg" aria-hidden="true">
@@ -183,7 +185,7 @@ export default function HomePage() {
                   }
                 />
               </button>
-            )}       
+            )}
 
             {(phase === "cover" || phase === "toCalendar") && (
               <button
@@ -218,11 +220,10 @@ export default function HomePage() {
                         <button
                           key={d}
                           onClick={() => goBookDay(d)}
-                          className={`aspect-square w-[22px] border bg-white hover:border-zinc-400 ${
-                            isBlinkDay
+                          className={`aspect-square w-[22px] border bg-white hover:border-zinc-400 ${isBlinkDay
                               ? "border-zinc-200 home-day-blink"
                               : "border-zinc-200"
-                          }`}
+                            }`}
                           aria-label={`day ${d}`}
                         >
                           <div className="flex h-full items-center justify-center text-[10px] text-zinc-700">
@@ -252,44 +253,44 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-{phase === "calendar" && (
-  <>
-    {guideOpen ? (
-      <div
-        className="fixed right-4 top-4 z-[100] w-[calc(100vw-32px)] max-w-[340px] sm:max-w-[510px] max-h-[calc(100dvh-32px)] overflow-y-auto border border-zinc-200 bg-white p-2 shadow-[0_6px_24px_rgba(0,0,0,0.08)] sm:right-6 sm:top-6"
-        role="dialog"
-        aria-label="How to use"
-      >
-        <button
-  type="button"
-  onClick={() => setGuideOpen(false)}
-  className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-lg text-zinc-500 shadow-sm hover:text-zinc-900"
-  aria-label="Close guide"
->
-  ×
-</button>
+      {phase === "calendar" && (
+        <>
+          {guideOpen ? (
+            <div
+              className="fixed right-4 top-4 z-[100] w-[calc(100vw-32px)] max-w-[340px] sm:max-w-[510px] max-h-[calc(100dvh-32px)] overflow-y-auto border border-zinc-200 bg-white p-2 shadow-[0_6px_24px_rgba(0,0,0,0.08)] sm:right-6 sm:top-6"
+              role="dialog"
+              aria-label="How to use"
+            >
+              <button
+                type="button"
+                onClick={() => setGuideOpen(false)}
+                className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-lg text-zinc-500 shadow-sm hover:text-zinc-900"
+                aria-label="Close guide"
+              >
+                ×
+              </button>
 
-        <img
-          src="/home/guide.png"
-          alt="Advent Calendar 사용방법 안내"
-          className="h-auto w-full"
-        />
-      </div>
-    ) : (
-      <button
-        type="button"
-        onClick={() => setGuideOpen(true)}
-        className="fixed right-4 top-4 z-[100] flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-sm text-zinc-500 shadow-sm hover:border-zinc-400 sm:right-6 sm:top-6"
-        aria-label="Open usage guide"
-        title="How to use"
-      >
-        ?
-      </button>
-    )}
-  </>
-)}
+              <img
+                src={language === "ko" ? "/home/guide.png" : "/home/guide-en.png"}
+                alt={language === "ko" ? "Advent Calendar 사용방법 안내" : "Advent Calendar Instructions"}
+                className="h-auto w-full"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="fixed right-4 top-4 z-[100] flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-sm text-zinc-500 shadow-sm hover:border-zinc-400 sm:right-6 sm:top-6"
+              aria-label="Open usage guide"
+              title="How to use"
+            >
+              ?
+            </button>
+          )}
+        </>
+      )}
 
-<style jsx global>{`
+      <style jsx global>{`
         @keyframes cursorFloat {
           0% {
             transform: translateY(0);
