@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Bgm from "./ui/Bgm";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import Snowfall from "@/components/Snowfall";
 
 export default function RootLayout({
   children,
@@ -16,6 +17,7 @@ export default function RootLayout({
           {children}
           <Bgm />
         </LanguageProvider>
+        <Snowfall />
       </body>
     </html>
   );
